@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Toán học vui nhộn</title>
+    <!-- Thư viện Tailwind CSS để tạo giao diện nhanh chóng và đẹp mắt -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Đảm bảo phông chữ Inter được sử dụng */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-image: url('https://placehold.co/1920x1080/ADD8E6/FFFFFF?text=Math+Background'); /* Hình nền động vật, đồ vật học tập */
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Thêm các animation tùy chỉnh cho giao diện sinh động */
+        @keyframes bounce-in {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            70% {
+                transform: scale(1.1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes fade-in {
+            0% {
+                opacity: 0;
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse-fade {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.05);
+                opacity: 0.8;
+            }
+        }
+
+        .animate-bounce-in {
+            animation: bounce-in 0.8s ease-out;
+        }
+
+        .animate-fade-in-slow {
+            animation: fade-in 1.5s ease-in;
+        }
+
+        .animate-pulse-fade {
+            animation: pulse-fade 2s infinite alternate;
+        }
+
+        /* Hiệu ứng gradient cho nút */
+        .btn-gradient {
+            background-image: linear-gradient(to right, var(--tw-gradient-stops));
+            transition: all 0.3s ease-in-out;
+        }
+        .btn-gradient:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Animation rung lắc cho đáp án sai */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+
+        /* Animation hiện/ẩn thông báo */
+        @keyframes feedback-fade-in {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes feedback-fade-out {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-10px); }
+        }
+
+        .feedback-show {
+            animation: feedback-fade-in 0.2s ease-out forwards;
+        }
+
+        .feedback-hide {
+            animation: feedback-fade-out 0.3s ease-in forwards;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-300 to-purple-400 flex items-center justify-center min-h-screen p-4">
+
+    <!-- Container chính của ứng dụng -->
+    <div id="quiz-container" class="bg-white bg-opacity-90 p-8 md:p-10 rounded-3xl shadow-2xl w-full max-w-lg transition-all duration-500 ease-in-out transform scale-100 border-4 border-yellow-300 relative overflow-hidden">
+        
+        <!-- Màn hình chào mừng và bắt đầu -->
+        <div id="start-screen" class="text-center animate-bounce-in">
+            <h1 class="text-5xl font-extrabold text-blue-700 mb-6 drop-shadow-lg">
+                <span class="block animate-pulse-fade">✨</span>
+                Kiểm tra tư duy toán học!
+                <span class="block animate-pulse-fade">🧮</span>
+            </h1>
+            <p class="text-lg md:text-xl text-gray-700 mb-10 leading-relaxed">
+                Bạn có ⏰ **10 giây** để trả lời mỗi câu hỏi. Trả lời nhanh để giành điểm cao nhé! 🚀
+            </p>
+            <button onclick="startGame()" class="btn-gradient from-green-400 to-emerald-500 text-white font-extrabold py-4 px-10 rounded-full shadow-xl hover:from-green-500 hover:to-emerald-600 text-2xl uppercase tracking-wider transform hover:scale-105 transition-all duration-300">
+                Bắt đầu chơi ngay! 🎉
+            </button>
+        </div>
+
+        <!-- Màn hình trò chơi -->
+        <div id="game-screen" class="hidden text-center animate-fade-in-slow">
+            
+            <!-- Hiển thị đồng hồ đếm ngược và số câu hỏi -->
+            <div class="flex justify-between items-center mb-8 bg-yellow-100 p-4 rounded-xl shadow-md border-2 border-yellow-400">
+                <span id="question-counter" class="text-xl md:text-2xl font-bold text-purple-600">Câu hỏi: 1/10</span>
+                <div class="flex items-center space-x-2">
+                    <span class="text-yellow-500 text-4xl">⏱️</span>
+                    <span id="timer-display" class="text-4xl md:text-5xl font-extrabold text-blue-600 transition-colors duration-300">10</span>
+                </div>
+            </div>
+
+            <!-- Hiển thị câu hỏi -->
+            <div class="bg-white p-8 rounded-2xl mb-8 shadow-inner border-4 border-blue-200">
+                <p id="question-text" class="text-5xl md:text-6xl font-extrabold text-gray-800 animate-fade-in-slow">12 + 34 = ?</p>
+            </div>
+
+            <!-- Thông báo đúng/sai -->
+            <div id="feedback-message" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-opacity-90 px-6 py-3 rounded-full shadow-2xl text-white text-4xl font-extrabold z-10 hidden">
+                <!-- Nội dung thông báo sẽ được đặt bằng JavaScript -->
+            </div>
+
+            <!-- Hiển thị các đáp án -->
+            <div id="answers-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Các nút đáp án sẽ được tạo bằng JavaScript -->
+            </div>
+            
+        </div>
+
+        <!-- Màn hình kết quả -->
+        <div id="result-screen" class="hidden text-center animate-bounce-in">
+            <h2 class="text-4xl md:text-5xl font-extrabold text-pink-600 mb-6 animate-pulse-fade drop-shadow-lg">
+                🎉 Hoàn thành xuất sắc! 🎉
+            </h2>
+            <p class="text-xl md:text-2xl text-gray-700 mb-4">Tổng điểm của bạn là:</p>
+            <p id="final-score" class="text-7xl md:text-8xl font-extrabold text-yellow-500 mb-10 drop-shadow-lg animate-pulse-fade">0</p>
+            <button onclick="startGame()" class="btn-gradient from-red-400 to-orange-500 text-white font-extrabold py-4 px-10 rounded-full shadow-xl hover:from-red-500 hover:to-orange-600 text-2xl uppercase tracking-wider transform hover:scale-105 transition-all duration-300">
+                Chơi lại! 🥳
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Lấy các phần tử HTML cần thiết
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionCounterEl = document.getElementById('question-counter');
+        const timerDisplay = document.getElementById('timer-display');
+        const questionText = document.getElementById('question-text');
+        const answersContainer = document.getElementById('answers-container');
+        const finalScoreEl = document.getElementById('final-score');
+        const feedbackMessage = document.getElementById('feedback-message'); // Thêm element thông báo
+
+        // Khai báo các biến toàn cục
+        let score = 0;
+        let currentQuestionIndex = 0;
+        let timer = 10;
+        let timerInterval;
+        const totalQuestions = 10;
+        let correctAnswer;
+
+        // Hàm để lấy số nguyên ngẫu nhiên trong một khoảng
+        const getRandomInt = (min, max) => {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        };
+
+        // Hàm để xáo trộn mảng (Fisher-Yates shuffle)
+        const shuffleArray = (array) => {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        };
+
+        // Hàm bắt đầu trò chơi
+        const startGame = () => {
+            // Đặt lại các biến
+            score = 0;
+            currentQuestionIndex = 0;
+            
+            // Hiển thị màn hình trò chơi
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+
+            // Bắt đầu câu hỏi đầu tiên
+            nextQuestion();
+        };
+
+        // Hàm chuyển sang câu hỏi tiếp theo
+        const nextQuestion = () => {
+            // Kiểm tra nếu đã hoàn thành tất cả câu hỏi
+            if (currentQuestionIndex >= totalQuestions) {
+                endGame();
+                return;
+            }
+
+            // Dừng bộ đếm ngược của câu hỏi cũ
+            clearInterval(timerInterval);
+
+            // Tăng số thứ tự câu hỏi và cập nhật hiển thị
+            currentQuestionIndex++;
+            questionCounterEl.textContent = `Câu hỏi: ${currentQuestionIndex}/${totalQuestions}`;
+
+            // Tạo câu hỏi ngẫu nhiên phù hợp với học sinh lớp 4 (2 chữ số)
+            let num1 = getRandomInt(10, 99);
+            let num2 = getRandomInt(10, 99);
+            const operator = Math.random() < 0.5 ? '+' : '-'; // Ngẫu nhiên phép cộng hoặc trừ
+
+            // Đảm bảo phép trừ không cho ra số âm
+            if (operator === '-' && num1 < num2) {
+                [num1, num2] = [num2, num1]; // Hoán đổi để num1 luôn lớn hơn hoặc bằng num2
+            }
+
+            // Tính đáp án đúng
+            correctAnswer = operator === '+' ? num1 + num2 : num1 - num2;
+
+            // Hiển thị câu hỏi lên màn hình
+            questionText.textContent = `${num1} ${operator} ${num2} = ?`;
+
+            // Tạo các đáp án sai
+            const answers = [correctAnswer];
+            while (answers.length < 4) {
+                // Tạo đáp án sai gần với đáp án đúng để tăng độ khó (trong khoảng -5 đến +5)
+                const incorrectAnswer = correctAnswer + getRandomInt(-5, 5); 
+                // Đảm bảo đáp án sai không trùng với đáp án đúng và không trùng nhau, và lớn hơn hoặc bằng 0
+                if (!answers.includes(incorrectAnswer) && incorrectAnswer >= 0) {
+                    answers.push(incorrectAnswer);
+                }
+            }
+
+            // Xáo trộn thứ tự các đáp án
+            shuffleArray(answers);
+
+            // Hiển thị các nút đáp án
+            answersContainer.innerHTML = '';
+            const buttonColors = ['bg-blue-500', 'bg-green-500', 'bg-purple-500', 'bg-yellow-500'];
+            answers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.textContent = answer;
+                // Thêm màu sắc và hiệu ứng phù hợp với trẻ em
+                button.classList.add(
+                    buttonColors[index % buttonColors.length], // Đổi màu nút
+                    'text-white', 'font-extrabold', 'py-5', 'px-8', 'rounded-2xl', 'shadow-lg',
+                    'hover:opacity-80', 'transition-all', 'duration-200', 'transform', 'hover:scale-105',
+                    'text-3xl', 'focus:ring-4', 'focus:ring-opacity-50', 'focus:outline-none'
+                );
+                // Thêm ring color dựa trên màu nền của nút
+                if (buttonColors[index % buttonColors.length].includes('blue')) button.classList.add('focus:ring-blue-300');
+                if (buttonColors[index % buttonColors.length].includes('green')) button.classList.add('focus:ring-green-300');
+                if (buttonColors[index % buttonColors.length].includes('purple')) button.classList.add('focus:ring-purple-300');
+                if (buttonColors[index % buttonColors.length].includes('yellow')) button.classList.add('focus:ring-yellow-300');
+
+                button.onclick = () => handleAnswer(answer, button);
+                answersContainer.appendChild(button);
+            });
+
+            // Bắt đầu bộ đếm ngược
+            startTimer();
+        };
+
+        // Hàm bắt đầu bộ đếm ngược
+        const startTimer = () => {
+            timer = 10;
+            timerDisplay.textContent = timer;
+            timerDisplay.classList.remove('text-red-500', 'animate-pulse-fade'); // Đảm bảo màu không phải đỏ và không có animation
+            timerDisplay.classList.add('text-blue-600'); // Trở về màu mặc định
+            clearInterval(timerInterval); // Xóa interval cũ để tránh chồng chéo
+
+            timerInterval = setInterval(() => {
+                timer--;
+                timerDisplay.textContent = timer;
+                if (timer <= 3) {
+                    timerDisplay.classList.remove('text-blue-600');
+                    timerDisplay.classList.add('text-red-500', 'animate-pulse-fade'); // Đổi màu và thêm animation khi còn ít thời gian
+                }
+                if (timer <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeOut();
+                }
+            }, 1000);
+        };
+
+        // Hàm hiển thị thông báo phản hồi (Đúng/Sai)
+        const showFeedback = (isCorrect) => {
+            feedbackMessage.classList.remove('hidden', 'feedback-hide', 'bg-green-500', 'bg-red-500');
+            feedbackMessage.classList.add('feedback-show');
+            if (isCorrect) {
+                feedbackMessage.textContent = 'Đúng! 🎉';
+                feedbackMessage.classList.add('bg-green-500');
+            } else {
+                feedbackMessage.textContent = 'Sai rồi! 😢';
+                feedbackMessage.classList.add('bg-red-500');
+            }
+
+            // Ẩn thông báo sau 0.5 giây
+            setTimeout(() => {
+                feedbackMessage.classList.remove('feedback-show');
+                feedbackMessage.classList.add('feedback-hide');
+                // Đảm bảo thông báo được ẩn hoàn toàn sau khi animation kết thúc
+                feedbackMessage.addEventListener('animationend', () => {
+                    feedbackMessage.classList.add('hidden');
+                }, { once: true });
+            }, 500); // 0.5 giây
+        };
+
+        // Hàm xử lý khi người dùng chọn đáp án
+        const handleAnswer = (selectedAnswer, button) => {
+            clearInterval(timerInterval);
+            
+            // Tìm đáp án đúng để làm nổi bật
+            const allButtons = answersContainer.querySelectorAll('button');
+            let correctButton;
+            allButtons.forEach(btn => {
+                if (parseInt(btn.textContent) === correctAnswer) {
+                    correctButton = btn;
+                }
+                // Vô hiệu hóa tất cả các nút để người dùng không thể bấm tiếp
+                btn.disabled = true; 
+            });
+
+            if (selectedAnswer === correctAnswer) {
+                // Đáp án đúng
+                score += timer; // Cộng điểm dựa trên thời gian còn lại
+                button.classList.add('border-4', 'border-green-700', 'shadow-2xl'); // Thêm viền và bóng nổi bật
+                // Thêm hiệu ứng chúc mừng (ví dụ: phóng to)
+                button.style.transform = 'scale(1.1)';
+                button.style.transition = 'transform 0.2s ease-out';
+                showFeedback(true); // Hiển thị thông báo "Đúng!"
+            } else {
+                // Đáp án sai
+                button.classList.add('border-4', 'border-red-700', 'shadow-2xl'); // Thêm viền và bóng nổi bật
+                // Thêm hiệu ứng rung lắc nhẹ cho đáp án sai
+                button.style.animation = 'shake 0.5s ease-in-out';
+                // Nổi bật đáp án đúng
+                if (correctButton) {
+                    correctButton.classList.add('border-4', 'border-green-700', 'shadow-2xl');
+                }
+                showFeedback(false); // Hiển thị thông báo "Sai rồi!"
+            }
+            
+            // Chờ một chút để người dùng xem kết quả rồi chuyển câu hỏi
+            setTimeout(() => {
+                nextQuestion();
+            }, 1500);
+        };
+
+        // Hàm xử lý khi hết giờ
+        const handleTimeOut = () => {
+            // Vô hiệu hóa tất cả các nút khi hết giờ
+            const allButtons = answersContainer.querySelectorAll('button');
+            allButtons.forEach(btn => {
+                btn.disabled = true;
+                if (parseInt(btn.textContent) === correctAnswer) {
+                    btn.classList.add('border-4', 'border-green-700', 'shadow-2xl'); // Nổi bật đáp án đúng
+                }
+            });
+            showFeedback(false); // Hiển thị thông báo "Sai rồi!" (khi hết giờ)
+            // Chờ một chút rồi chuyển câu hỏi
+            setTimeout(() => {
+                nextQuestion();
+            }, 1500);
+        };
+
+        // Hàm kết thúc trò chơi
+        const endGame = () => {
+            clearInterval(timerInterval);
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            finalScoreEl.textContent = score;
+        };
+        
+    </script>
+</body>
+</html>
